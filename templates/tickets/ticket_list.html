@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load tickets_extras %}
+
+{% block title %}Заявки{% endblock %}
+
+{% block content %}
+    <form class="filters" method="get">
+        <div>
+            <label>Поиск</label>
+            <input type="text" name="q" value="{{ query }}" placeholder="Тема заявки">
+        </div>
+        <div>
+            <label>Статус</label>
+            <select name="status">
+                <option value="">Все</option>
+                {% for value, label in status_choices %}
+                    <option value="{{ value }}"{% if value == status %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label>Приоритет</label>
+            <select name="priority">
+                <option value="">Любой</option>
+                {% for value, label in priority_choices %}
+                    <option value="{{ value }}"{% if value == priority %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label>Сервис</label>
+            <select name="service">
+                <option value="">Все</option>
+                {% for value, label in service_choices %}
+                    <option value="{{ value }}"{% if value == service %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label>&nbsp;</label>
+            <label style="font-size:13px;color:#1f2733;"><input type="checkbox" name="mine" value="1" style="width:auto;"{% if mine %} checked{% endif %}> Только мои</label>
+        </div>
+        <button class="btn" type="submit">Применить</button>
+    </form>
+
+    <div class="tickets">
+        {% for ticket in page %}
+            {% include 'partials/ticket_card.html' with ticket=ticket %}
+        {% empty %}
+            <div class="empty">Заявок не найдено.</div>
+        {% endfor %}
+    </div>
+
+    {% if page.has_other_pages %}
+        <div class="pagination">
+            {% if page.has_previous %}
+                <a class="btn light" href="?page={{ page.previous_page_number }}">← Назад</a>
+            {% endif %}
+            <span>Страница {{ page.number }} из {{ page.paginator.num_pages }}</span>
+            {% if page.has_next %}
+                <a class="btn light" href="?page={{ page.next_page_number }}">Вперёд →</a>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endblock %}

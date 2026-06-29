@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}Журнал аудита{% endblock %}
+{% block header %}Журнал аудита{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <table>
+            <tr>
+                <th>Время</th>
+                <th>Пользователь</th>
+                <th>Метод</th>
+                <th>Путь</th>
+                <th>Код</th>
+                <th>IP</th>
+                <th>ID запроса</th>
+            </tr>
+            {% for entry in page %}
+                <tr>
+                    <td>{{ entry.created_at|date:"d.m.Y H:i:s" }}</td>
+                    <td>{{ entry.user.username|default:"—" }}</td>
+                    <td>{{ entry.method }}</td>
+                    <td>{{ entry.path }}</td>
+                    <td>{{ entry.status_code }}</td>
+                    <td>{{ entry.ip|default:"—" }}</td>
+                    <td>{{ entry.request_id }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="7">Записей нет.</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    {% if page.has_other_pages %}
+        <div class="pagination">
+            {% if page.has_previous %}
+                <a class="btn light" href="?page={{ page.previous_page_number }}">← Назад</a>
+            {% endif %}
+            <span>Страница {{ page.number }} из {{ page.paginator.num_pages }}</span>
+            {% if page.has_next %}
+                <a class="btn light" href="?page={{ page.next_page_number }}">Вперёд →</a>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endblock %}

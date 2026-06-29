@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% load tickets_extras %}
+
+{% block title %}Панель модератора{% endblock %}
+{% block header %}Панель модератора{% endblock %}
+
+{% block content %}
+    <form class="filters" method="get">
+        <div>
+            <label>Статус</label>
+            <select name="status">
+                <option value="">Все открытые</option>
+                {% for value, label in status_choices %}
+                    <option value="{{ value }}"{% if value == status %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button class="btn" type="submit">Применить</button>
+    </form>
+
+    <p class="meta" style="margin-bottom:16px;">В работе и новых: {{ open_count }}</p>
+
+    <div class="tickets">
+        {% for ticket in tickets %}
+            {% include 'partials/ticket_card.html' with ticket=ticket %}
+        {% empty %}
+            <div class="empty">Открытых заявок нет.</div>
+        {% endfor %}
+    </div>
+{% endblock %}

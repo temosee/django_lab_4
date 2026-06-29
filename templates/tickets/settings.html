@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}Настройки{% endblock %}
+{% block header %}Настройки профиля{% endblock %}
+
+{% block content %}
+    <div class="card" style="max-width:520px;">
+        <p class="meta">Роль: {{ profile.get_role_display }}</p>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button class="btn" type="submit">Сохранить</button>
+        </form>
+    </div>
+{% endblock %}

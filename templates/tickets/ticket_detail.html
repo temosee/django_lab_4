@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% load tickets_extras %}
+
+{% block title %}Заявка #{{ ticket.id }}{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <div class="ticket-head">
+            <h2>#{{ ticket.id }} — {{ ticket.title }}</h2>
+            <div class="badges">
+                <span class="service">{{ ticket.get_service_display }}</span>
+                <span class="priority {{ ticket.priority|priority_class }}">{{ ticket.get_priority_display }}</span>
+                <span class="status {{ ticket.status|status_class }}">{{ ticket.get_status_display }}</span>
+            </div>
+        </div>
+        <div class="meta">
+            Автор: {{ ticket.author.username }} ·
+            Создана: {{ ticket.created_at|date:"d.m.Y H:i" }} ·
+            Обновлена: {{ ticket.updated_at|date:"d.m.Y H:i" }}
+        </div>
+        <p class="desc">{{ ticket.description|linebreaksbr }}</p>
+
+        <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+            {% if can_edit %}
+                <a class="btn light" href="{% url 'ticket_edit' ticket.pk %}">Редактировать</a>
+            {% endif %}
+            {% if can_delete %}
+                <a class="btn danger" href="{% url 'ticket_delete' ticket.pk %}">Удалить</a>
+            {% endif %}
+        </div>
+
+        {% if can_change_status %}
+            <form method="post" action="{% url 'change_status' ticket.pk %}" style="margin-top:16px;display:flex;gap:10px;align-items:center;">
+                {% csrf_token %}
+                <select name="status" style="width:auto;">
+                    {% for value, label in status_choices %}
+                        <option value="{{ value }}"{% if value == ticket.status %} selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <button class="btn" type="submit">Сменить статус</button>
+            </form>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h3 class="section-title">Вложения</h3>
+        <ul class="plain">
+            {% for attachment in attachments %}
+                <li><a href="{{ attachment.file.url }}">{{ attachment.file.name }}</a> <span class="who">— {{ attachment.uploaded_by.username }}, {{ attachment.uploaded_at|date:"d.m.Y H:i" }}</span></li>
+            {% empty %}
+                <li>Файлов нет</li>
+            {% endfor %}
+        </ul>
+        <form method="post" action="{% url 'upload_attachment' ticket.pk %}" enctype="multipart/form-data" style="margin-top:12px;display:flex;gap:10px;align-items:center;">
+            {% csrf_token %}
+            {{ attachment_form.file }}
+            <button class="btn light" type="submit">Загрузить</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3 class="section-title">Комментарии ({{ comments|length }})</h3>
+        <ul class="plain">
+            {% for comment in comments %}
+                <li>
+                    {{ comment.text|linebreaksbr }}
+                    <div class="who">{{ comment.author.username }}, {{ comment.created_at|date:"d.m.Y H:i" }}</div>
+                </li>
+            {% empty %}
+                <li>Комментариев пока нет</li>
+            {% endfor %}
+        </ul>
+        <form method="post" action="{% url 'add_comment' ticket.pk %}" style="margin-top:12px;">
+            {% csrf_token %}
+            {{ comment_form.text }}
+            <button class="btn" type="submit" style="margin-top:8px;">Отправить</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3 class="section-title">История изменений</h3>
+        {% if history %}
+            <table>
+                <tr><th>Когда</th><th>Поле</th><th>Было</th><th>Стало</th><th>Кто</th></tr>
+                {% for h in history %}
+                    <tr>
+                        <td>{{ h.changed_at|date:"d.m.Y H:i" }}</td>
+                        <td>{{ h.field }}</td>
+                        <td>{{ h.old_value }}</td>
+                        <td>{{ h.new_value }}</td>
+                        <td>{{ h.changed_by.username|default:"—" }}</td>
+                    </tr>
+                {% endfor %}
+            </table>
+        {% else %}
+            <p class="meta">Изменений не было.</p>
+        {% endif %}
+    </div>
+{% endblock %}

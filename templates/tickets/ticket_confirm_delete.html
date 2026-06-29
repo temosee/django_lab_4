@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}Удаление заявки{% endblock %}
+
+{% block content %}
+    <div class="card" style="max-width:560px;">
+        <h2>Удалить заявку #{{ ticket.id }}?</h2>
+        <p class="desc">{{ ticket.title }}</p>
+        <form method="post">
+            {% csrf_token %}
+            <button class="btn danger" type="submit">Удалить</button>
+            <a class="btn light" href="{% url 'ticket_detail' ticket.pk %}">Отмена</a>
+        </form>
+    </div>
+{% endblock %}

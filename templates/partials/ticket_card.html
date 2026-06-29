@@ -1,0 +1,17 @@
+{% load tickets_extras %}
+<article class="ticket">
+    <div class="ticket-head">
+        <h3><a href="{% url 'ticket_detail' ticket.pk %}">#{{ ticket.id }} — {{ ticket.title }}</a></h3>
+        <div class="badges">
+            <span class="service">{{ ticket.get_service_display }}</span>
+            <span class="priority {{ ticket.priority|priority_class }}">{{ ticket.get_priority_display }}</span>
+            <span class="status {{ ticket.status|status_class }}">{{ ticket.get_status_display }}</span>
+        </div>
+    </div>
+    <div class="meta">
+        Автор: {{ ticket.author.username }} ·
+        {{ ticket.created_at|date:"d.m.Y H:i" }} ·
+        {{ ticket.comment_count }} {{ ticket.comment_count|pluralize_ru:"комментарий,комментария,комментариев" }}
+    </div>
+    <p class="desc">{{ ticket.description|truncatewords:25 }}</p>
+</article>
